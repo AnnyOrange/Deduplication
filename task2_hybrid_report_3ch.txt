@@ -1,0 +1,70 @@
+Mode: LIVE (WRITING FILES)
+Output Dir: /mnt/huawei_deepcad/onepb/shards_task_3ch
+Report File: /mnt/huawei_deepcad/ssl-data-curation/task2_hybrid_report_3ch.txt
+Target Channel Count: 3
+--- PATH EXCLUSIONS (Low Quality Filter) ---
+  - %mask%
+  - %flow%
+  - %idr0065%
+  - %labels%
+  - %#GT%
+  - %idr0157%
+--- THRESHOLDS ---
+  Safety Filter: < 64px or > 5000px (DROPPED)
+  Standard Group (Head): >= 100 images
+  Misc Buckets (Tail): < 100 images, then bucketed by:
+    - Size (max edge): {'small': 256, 'medium': 1024, 'large': 2048, 'huge': 5000}
+    - AR (w/h): portrait <= 0.8 | square < 1.2 | landscape >= 1.2
+------------------------------------------------------------
+Connecting to PostgreSQL at 172.16.0.217:5432...
+Executing SQL Query (Streaming)...
+Phase 1: Reading from DB and parsing image shapes...
+  ... read 1M rows
+  ... read 2M rows
+  ... read 3M rows
+  ... read 4M rows
+  ... read 5M rows
+  ... read 6M rows
+Phase 1: DB Read Complete. Total groups: 1373
+Phase 1.5: Classifying groups into standard vs misc...
+Phase 1.5: Classification complete.
+Phase 2: Writing shards to disk...
+  ... processing 411 STANDARD groups...
+  ... processing 9 MISC buckets...
+Phase 2: Complete.
+
+============================================================
+3-CHANNEL HYBRID SHARDING SUMMARY (LIVE)
+============================================================
+Total Time: 341.04 seconds
+Total Rows Read from DB: 6201216
+Images Filtered (Parse Fail): 0
+Images Filtered (Unsafe Size): 221693
+Total Images Sharded: 5979523
+Total JSON Files (Shards): 692
+
+------------------------------
+ STANDARD 'HEAD' GROUPS
+ (Groups with >= 100 images)
+  - Total Standard Groups: 411
+  - Total Standard Images: 5968886
+  - Total Standard Shards: 299
+
+------------------------------
+ MISC 'TAIL' BUCKETS
+ (Groups with < 100 images)
+------------------------------------------------------------
+Bucket Key           | Image Count     | Shard Count
+------------------------------------------------------------
+huge_landscape       | 426             | 1         
+huge_portrait        | 128             | 1         
+huge_square          | 9518            | 1         
+large_landscape      | 171             | 1         
+large_portrait       | 77              | 1         
+large_square         | 234             | 1         
+medium_landscape     | 33              | 1         
+medium_portrait      | 23              | 1         
+medium_square        | 27              | 1         
+------------------------------------------------------------
+Total Misc           | 10637           | 9         
+============================================================

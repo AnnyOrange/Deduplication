@@ -1,0 +1,31 @@
+Feature Statistics Report
+Generated: 2026-01-27 16:30:23
+============================================================
+
+【Normal (1ch)】
+  Source: /mnt/huawei_deepcad/siglip2_features
+  NPY files: 5510
+  Sampled features: 10000
+  Feature dim: 1152
+  Mean cosine sim: 0.7637
+  Std cosine sim: 0.0825
+  Feature norm (mean): 0.9995
+
+【RGB (3ch)】
+  Source: /mnt/huawei_deepcad/siglip2_features_3ch
+  NPY files: 692
+  Sampled features: 10000
+  Feature dim: 1152
+  Mean cosine sim: 0.8423
+  Std cosine sim: 0.1050
+  Feature norm (mean): 0.9502
+
+【SLFM (2P)】
+  Source: /mnt/huawei_deepcad/siglip2_features_slfm
+  NPY files: 10489
+  Sampled features: 10000
+  Feature dim: 1152
+  Mean cosine sim: 0.7422
+  Std cosine sim: 0.1583
+  Feature norm (mean): 0.9995
+

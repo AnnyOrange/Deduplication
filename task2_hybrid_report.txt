@@ -1,0 +1,157 @@
+Mode: LIVE (WRITING FILES)
+Output Dir: /mnt/huawei_deepcad/onepb/shards_task
+Report File: /mnt/huawei_deepcad/ssl-data-curation/task2_hybrid_report.txt
+--- THRESHOLDS ---
+  Safety Filter: < 64px or > 5000px (DROPPED)
+  Standard Group (Head): >= 100 images
+  Misc Buckets (Tail): < 100 images, then bucketed by:
+    - Size (max edge): {'small': 256, 'medium': 1024, 'large': 2048, 'huge': 5000}
+    - AR (w/h): portrait <= 0.8 | square < 1.2 | landscape >= 1.2
+------------------------------------------------------------
+Connecting to PostgreSQL at 172.16.0.217:5432...
+Executing SQL Query (Streaming)...
+Phase 1: Reading from DB and classifying all groups...
+  ... read 1M rows
+  ... read 2M rows
+  ... read 3M rows
+  ... read 4M rows
+  ... read 5M rows
+  ... read 6M rows
+  ... read 7M rows
+  ... read 8M rows
+  ... read 9M rows
+  ... read 10M rows
+  ... read 11M rows
+  ... read 12M rows
+  ... read 13M rows
+  ... read 14M rows
+  ... read 15M rows
+  ... read 16M rows
+  ... read 17M rows
+  ... read 18M rows
+  ... read 19M rows
+  ... read 20M rows
+  ... read 21M rows
+  ... read 22M rows
+  ... read 23M rows
+  ... read 24M rows
+  ... read 25M rows
+  ... read 26M rows
+  ... read 27M rows
+  ... read 28M rows
+  ... read 29M rows
+  ... read 30M rows
+  ... read 31M rows
+  ... read 32M rows
+  ... read 33M rows
+  ... read 34M rows
+  ... read 35M rows
+  ... read 36M rows
+  ... read 37M rows
+  ... read 38M rows
+  ... read 39M rows
+  ... read 40M rows
+  ... read 41M rows
+  ... read 42M rows
+  ... read 43M rows
+  ... read 44M rows
+  ... read 45M rows
+  ... read 46M rows
+  ... read 47M rows
+  ... read 48M rows
+  ... read 49M rows
+  ... read 50M rows
+  ... read 51M rows
+  ... read 52M rows
+  ... read 53M rows
+  ... read 54M rows
+  ... read 55M rows
+  ... read 56M rows
+  ... read 57M rows
+  ... read 58M rows
+  ... read 59M rows
+  ... read 60M rows
+  ... read 61M rows
+  ... read 62M rows
+  ... read 63M rows
+  ... read 64M rows
+  ... read 65M rows
+  ... read 66M rows
+  ... read 67M rows
+  ... read 68M rows
+  ... read 69M rows
+  ... read 70M rows
+  ... read 71M rows
+  ... read 72M rows
+  ... read 73M rows
+  ... read 74M rows
+  ... read 75M rows
+  ... read 76M rows
+  ... read 77M rows
+  ... read 78M rows
+  ... read 79M rows
+  ... read 80M rows
+  ... read 81M rows
+  ... read 82M rows
+  ... read 83M rows
+  ... read 84M rows
+  ... read 85M rows
+  ... read 86M rows
+  ... read 87M rows
+  ... read 88M rows
+  ... read 89M rows
+  ... read 90M rows
+  ... read 91M rows
+  ... read 92M rows
+  ... read 93M rows
+  ... read 94M rows
+  ... read 95M rows
+  ... read 96M rows
+  ... read 97M rows
+  ... read 98M rows
+  ... read 99M rows
+  ... read 100M rows
+  ... read 101M rows
+Phase 1: DB Read Complete. All data buffered in memory.
+Phase 2: Writing shards to disk...
+  ... processing 645 STANDARD groups...
+  ... processing 12 MISC buckets...
+Phase 2: Complete.
+
+============================================================
+HYBRID SHARDING SUMMARY (LIVE)
+============================================================
+Total Time: 1382.98 seconds
+Total Rows Read from DB: 101007692
+Images Filtered (Unsafe Size): 772675
+Total Images Sharded: 100235017
+Total JSON Files (Shards): 5511
+
+------------------------------
+ STANDARD 'HEAD' GROUPS
+ (Groups with >= 100 images)
+  - Total Standard Groups: 645
+  - Total Standard Images: 100036970
+  - Total Standard Shards: 5002
+
+------------------------------
+ MISC 'TAIL' BUCKETS
+ (Groups with < 100 images)
+------------------------------------------------------------
+Bucket Key           | Image Count     | Shard Count
+------------------------------------------------------------
+huge_landscape       | 213             | 1         
+huge_portrait        | 800             | 1         
+huge_square          | 577             | 1         
+large_landscape      | 900             | 1         
+large_portrait       | 568             | 1         
+large_square         | 362             | 1         
+medium_landscape     | 13908           | 1         
+medium_portrait      | 13170           | 1         
+medium_square        | 25850           | 2         
+small_landscape      | 29459           | 2         
+small_portrait       | 24546           | 2         
+small_square         | 87694           | 5         
+------------------------------------------------------------
+Total Misc           | 198047          | 19        
+============================================================
