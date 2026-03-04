@@ -1,0 +1,73 @@
+Multi-Channel Task Explosion Sharding
+Base Output Path: /mnt/huawei_deepcad/onepb
+Target Channels: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+============================================================
+
+>>> Processing 2-Channel Images
+    Base Dir: /mnt/huawei_deepcad/onepb/shards_task_ch2
+    Exploding 2-channel data into 2 independent target tasks...
+    Finished. Base Images: 4523, Shards Created: 4
+
+>>> Processing 3-Channel Images
+    Base Dir: /mnt/huawei_deepcad/onepb/shards_task_ch3
+    Exploding 3-channel data into 3 independent target tasks...
+    Finished. Base Images: 4844808, Shards Created: 1869
+
+>>> Processing 4-Channel Images
+    Base Dir: /mnt/huawei_deepcad/onepb/shards_task_ch4
+    Exploding 4-channel data into 4 independent target tasks...
+    Finished. Base Images: 5, Shards Created: 4
+
+>>> Processing 5-Channel Images
+    Base Dir: /mnt/huawei_deepcad/onepb/shards_task_ch5
+    Exploding 5-channel data into 5 independent target tasks...
+    Finished. Base Images: 0, Shards Created: 0
+
+>>> Processing 6-Channel Images
+    Base Dir: /mnt/huawei_deepcad/onepb/shards_task_ch6
+    Exploding 6-channel data into 6 independent target tasks...
+    Finished. Base Images: 0, Shards Created: 0
+
+>>> Processing 7-Channel Images
+    Base Dir: /mnt/huawei_deepcad/onepb/shards_task_ch7
+    Exploding 7-channel data into 7 independent target tasks...
+    Finished. Base Images: 0, Shards Created: 0
+
+>>> Processing 8-Channel Images
+    Base Dir: /mnt/huawei_deepcad/onepb/shards_task_ch8
+    Exploding 8-channel data into 8 independent target tasks...
+    Finished. Base Images: 0, Shards Created: 0
+
+>>> Processing 9-Channel Images
+    Base Dir: /mnt/huawei_deepcad/onepb/shards_task_ch9
+    Exploding 9-channel data into 9 independent target tasks...
+    Finished. Base Images: 0, Shards Created: 0
+
+>>> Processing 10-Channel Images
+    Base Dir: /mnt/huawei_deepcad/onepb/shards_task_ch10
+    Exploding 10-channel data into 10 independent target tasks...
+    Finished. Base Images: 0, Shards Created: 0
+
+>>> Processing 11-Channel Images
+    Base Dir: /mnt/huawei_deepcad/onepb/shards_task_ch11
+    Exploding 11-channel data into 11 independent target tasks...
+    Finished. Base Images: 0, Shards Created: 0
+
+>>> Processing 12-Channel Images
+    Base Dir: /mnt/huawei_deepcad/onepb/shards_task_ch12
+    Exploding 12-channel data into 12 independent target tasks...
+    Finished. Base Images: 0, Shards Created: 0
+
+>>> Processing 13-Channel Images
+    Base Dir: /mnt/huawei_deepcad/onepb/shards_task_ch13
+    Exploding 13-channel data into 13 independent target tasks...
+    Finished. Base Images: 0, Shards Created: 0
+
+============================================================
+GRAND TOTAL SUMMARY
+============================================================
+Total Time: 403.74s
+Total Unique Physical Images: 4849336
+Total Exploded Shards Created: 1877
+============================================================
+Next step: Point your feature_extraction workers to the individual /target_chX/ directories!

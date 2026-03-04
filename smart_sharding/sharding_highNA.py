@@ -18,6 +18,18 @@ DB_CONFIG = {
 OUTPUT_DIR = "/mnt/huawei_deepcad/onepb/shards_task_highNA"
 REPORT_FILE = "task2_hybrid_report_highNA.txt"
 
+# --- 额外过滤：排除明显非真实数据/实验/代码目录 ---
+# 说明：使用 Postgres 正则（!~*）做 case-insensitive 排除
+EXCLUDE_PATTERN = (
+    r"(SRDTrans-main|Simulation|Sparse2pSAM_Simulation|reconstruction|DeepCAD|for_denoise|Unet|实验|"
+    r"denoise|simu|重建代码|unet|rcan|0-JYS/lf_restore/experiments|0-WXC/ImagePro|0-WXC/CY|rec|"
+    r"denoising|serenet|epoch|fake|Reconstruction|codeRelease|labviewtest|biastest|Field-angle-energyTest|"
+    r"beads|0-WSD/20250731_test|0-WSD/20250417_PMTdata|Calibrate|20250222_offsetData|systemCalibrate|"
+    r"Large2pSAM_AngleTest|flutest|Large2pSAM_ResolutionTest|0-WSD/20250416_PMTdata|biderectionTest|"
+    r"2pCOSMIC_systemTest|offsetTest|2pCOSM_SystemTest|system-test|maichong|zScan|yingguang|0-WSD/20250701|"
+    r"LEAO/Fig_HighOrderZern|0-WXC/center_view0316|bead|PSF|psf|Zscan|calibration)"
+)
+
 # --- 2. 核心参数 (Core Parameters) ---
 # 【重要】现在的 SHARD_SIZE 指的是"帧数/Frame Count"，即 JSON list 的长度
 # 因为我们把 stack 展开了，这个数字直接对应 DataLoader 里的 batch item 数量
@@ -52,10 +64,11 @@ def get_sql_query():
     """
     SQL 查询 - 针对 highNA 数据
     筛选条件：
-    1. file_path 包含 'highNA''
-    2. channel_count = 1
+    1. file_path 包含 'highNA'
+    2. 按 channel_count 分桶（不再强制 channel_count=1）
     3. h, w 在合理范围内
     """
+    # 注意：在 execute 参数化查询中，字面量 % 必须写成 %%
     base_query = f"""
     SELECT 
         0 as dataset_id,
@@ -63,15 +76,17 @@ def get_sql_query():
         file_path,
         h,
         w,
-        count
+        count,
+        channel_count
     FROM original_image_all_2p_parsed
-    WHERE file_path LIKE '%highNA%'
-      AND channel_count = 1
+    WHERE file_path LIKE '%%highNA%%'
+      AND file_path !~* %s
+      AND file_path NOT LIKE '%%.zip'
       AND h >= {MIN_PIXEL_EDGE}
       AND w >= {MIN_PIXEL_EDGE}
       AND h <= {MAX_PIXEL_EDGE}
       AND w <= {MAX_PIXEL_EDGE}
-    ORDER BY h, w
+    ORDER BY h, w, channel_count
     """
     return base_query
 
@@ -104,7 +119,8 @@ def main():
     start_time = time.time()
     
     # --- 准备 buffer ---
-    # Value 存储结构: [(path, count, h, w), ...]
+    # Value 存储结构: [(path, count, h, w, channel_idx, channel_count), ...]
+    # 增加 channel 维度到 key 中: (h, w, channel_count, channel_idx)
     standard_groups = {} 
     misc_buckets = defaultdict(list) 
     
@@ -131,7 +147,9 @@ def main():
         log(f"  Table: original_image_all_2p_parsed")
         log(f"  Filters:")
         log(f"    - file_path LIKE '%highNA%'")
-        log(f"    - channel_count = 1")
+        log(f"    - file_path !~* EXCLUDE_PATTERN (long regex)")
+        log(f"    - file_path NOT LIKE '%.zip'")
+        log(f"    - group by (h, w, channel_count, channel_idx) [channel-splitting]")
         log("--- THRESHOLDS ---")
         log(f"  Safety Filter: < {MIN_PIXEL_EDGE}px or > {MAX_PIXEL_EDGE}px (DROPPED)")
         log(f"  Standard Group (Head): >= {MIN_GROUP_SIZE} frames")
@@ -142,7 +160,8 @@ def main():
             log(f"Connecting to DB at {DB_CONFIG['host']}:{DB_CONFIG['port']}...")
             conn = psycopg2.connect(**DB_CONFIG)
             cursor = conn.cursor(name='task2_highNA_split_cursor')
-            cursor.execute(get_sql_query())
+            # 传递参数元组，注意 EXCLUDE_PATTERN 需要放在 tuple 中
+            cursor.execute(get_sql_query(), (EXCLUDE_PATTERN,))
         except Exception as e:
             log(f"❌ DB Error: {e}")
             return
@@ -153,7 +172,8 @@ def main():
         log("Phase 1: Reading from DB and classifying...")
         
         current_group_key = None
-        current_group_buffer = [] # Stores (f_path, img_count, h, w)
+        # Buffer item: (f_path, img_count, h, w, channel_idx, channel_count)
+        current_group_buffer = []
         current_group_frame_count = 0 
 
         while True:
@@ -165,48 +185,59 @@ def main():
                 if stats["total_rows_read"] % 100000 == 0:
                     log(f" ... read {stats['total_rows_read'] // 1000}K rows...", force_print=True)
                 
-                d_id, _, f_path, h, w, img_count = row
+                # 必须解包 7 个字段
+                d_id, _, f_path, h, w, img_count, channel_count = row
+                
                 img_count = img_count or 1
+                channel_count = channel_count or 1
+                if channel_count < 1: channel_count = 1
                 
                 # 安全过滤
                 if h > MAX_PIXEL_EDGE or w > MAX_PIXEL_EDGE or h < MIN_PIXEL_EDGE or w < MIN_PIXEL_EDGE:
-                    stats["total_filtered_out_unsafe"] += img_count
+                    stats["total_filtered_out_unsafe"] += img_count * channel_count
                     continue
+
+                # === 关键：按 channel 分桶 ===
+                # 将同一个文件按 channel_idx 拆成多个逻辑任务，避免 C1/C2 混在一起
+                for channel_idx in range(int(channel_count)):
+                    # Group Key 包含通道索引，确保不同通道的数据完全分开
+                    group_key = (h, w, int(channel_count), int(channel_idx))
                 
-                group_key = (h, w)
-                
-                # --- Group Logic ---
-                if group_key != current_group_key:
-                    if current_group_buffer:
-                        # Process previous group
-                        prev_h, prev_w = current_group_key
+                    # --- Group Logic ---
+                    if group_key != current_group_key:
+                        if current_group_buffer:
+                            # Process previous group
+                            prev_h, prev_w, prev_c, prev_ch_idx = current_group_key
                         
-                        if current_group_frame_count >= MIN_GROUP_SIZE:
-                            standard_groups[(prev_h, prev_w)] = current_group_buffer
-                            stats["standard_groups_count"] += 1
-                            stats["standard_frames_count"] += current_group_frame_count
-                        else:
-                            bucket_key = get_hybrid_bucket_key(prev_h, prev_w)
-                            misc_buckets[bucket_key].extend(current_group_buffer)
-                            stats["misc_frames_count_by_bucket"][bucket_key] += current_group_frame_count
+                            if current_group_frame_count >= MIN_GROUP_SIZE:
+                                standard_groups[(prev_h, prev_w, prev_c, prev_ch_idx)] = current_group_buffer
+                                stats["standard_groups_count"] += 1
+                                stats["standard_frames_count"] += current_group_frame_count
+                            else:
+                                bucket_key = get_hybrid_bucket_key(prev_h, prev_w)
+                                # Misc bucket key 也要区分通道
+                                bucket_key = f"{bucket_key}_c{prev_c}_ch{prev_ch_idx+1}"
+                                misc_buckets[bucket_key].extend(current_group_buffer)
+                                stats["misc_frames_count_by_bucket"][bucket_key] += current_group_frame_count
                                 
-                    # Reset
-                    current_group_buffer = [(f_path, img_count, h, w)]
-                    current_group_frame_count = img_count
-                    current_group_key = group_key
-                else:
-                    current_group_buffer.append((f_path, img_count, h, w))
-                    current_group_frame_count += img_count
+                        # Reset
+                        current_group_buffer = [(f_path, img_count, h, w, channel_idx, int(channel_count))]
+                        current_group_frame_count = img_count
+                        current_group_key = group_key
+                    else:
+                        current_group_buffer.append((f_path, img_count, h, w, channel_idx, int(channel_count)))
+                        current_group_frame_count += img_count
         
         # Process last group
         if current_group_buffer:
-            prev_h, prev_w = current_group_key
+            prev_h, prev_w, prev_c, prev_ch_idx = current_group_key
             if current_group_frame_count >= MIN_GROUP_SIZE:
-                standard_groups[(prev_h, prev_w)] = current_group_buffer
+                standard_groups[(prev_h, prev_w, prev_c, prev_ch_idx)] = current_group_buffer
                 stats["standard_groups_count"] += 1
                 stats["standard_frames_count"] += current_group_frame_count
             else:
                 bucket_key = get_hybrid_bucket_key(prev_h, prev_w)
+                bucket_key = f"{bucket_key}_c{prev_c}_ch{prev_ch_idx+1}"
                 misc_buckets[bucket_key].extend(current_group_buffer)
                 stats["misc_frames_count_by_bucket"][bucket_key] += current_group_frame_count
 
@@ -221,7 +252,7 @@ def main():
         
         def write_expanded_shards(entries, shard_type, group_h, group_w, bucket_key=None):
             """
-            entries: list of (file_path, count, h, w)
+            entries: list of (file_path, count, h, w, channel_idx, channel_count)
             这里我们将每个 file 展开成 count 个 item
             """
             nonlocal stats
@@ -229,7 +260,7 @@ def main():
             current_shard_items = []
             
             # 遍历每一个文件
-            for f_path, f_count, f_h, f_w in entries:
+            for f_path, f_count, f_h, f_w, channel_idx, channel_count in entries:
                 
                 # 【关键】展开 Loop
                 # 将 1 个文件记录展开为 f_count 个帧记录
@@ -239,7 +270,10 @@ def main():
                     item = {
                         "path": f_path,
                         "frame_idx": i, # 核心：帧索引
-                        "original_size": [f_h, f_w] 
+                        "original_size": [f_h, f_w],
+                        # === highNA 关键：通道信息 ===
+                        "channel_idx": int(channel_idx),  # 0-based
+                        "expected_channel_count": int(channel_count),
                     }
                     
                     current_shard_items.append(item)
@@ -248,11 +282,12 @@ def main():
                     if len(current_shard_items) >= MAX_SHARD_SIZE:
                         # 写入 Shard
                         if shard_type == "standard":
-                            fname = f"task_{stats['total_shard_files']:06d}_std_h{group_h}_w{group_w}.json"
+                            # 文件名包含通道信息
+                            fname = f"task_{stats['total_shard_files']:06d}_std_h{group_h}_w{group_w}_ch{channel_idx+1}.json"
                             meta_h, meta_w = group_h, group_w
                         else:
                             fname = f"task_{stats['total_shard_files']:06d}_misc_{bucket_key}.json"
-                            meta_h, meta_w = -1, -1 # Misc 桶没有统一尺寸
+                            meta_h, meta_w = -1, -1 
                         
                         meta = {
                             "type": shard_type,
@@ -260,7 +295,9 @@ def main():
                             "height": meta_h,
                             "width": meta_w,
                             "count": len(current_shard_items),
-                            "is_2p": True  # 标记这是 2P 数据，需要按帧读取
+                            "is_2p": True,  # 标记这是 2P 数据
+                            "channel_idx": int(channel_idx),
+                            "expected_channel_count": int(channel_count),
                         }
                         
                         write_shard_file(current_shard_items, meta, fname)
@@ -272,8 +309,12 @@ def main():
             
             # 写入剩余的
             if current_shard_items:
+                # 获取第一条数据的 channel 信息用于命名（同一个 shard 里 channel 应该是一致的，因为我们按 channel 分组了）
+                first_ch_idx = current_shard_items[0]["channel_idx"]
+                first_ch_cnt = current_shard_items[0]["expected_channel_count"]
+
                 if shard_type == "standard":
-                    fname = f"task_{stats['total_shard_files']:06d}_std_h{group_h}_w{group_w}.json"
+                    fname = f"task_{stats['total_shard_files']:06d}_std_h{group_h}_w{group_w}_ch{first_ch_idx+1}.json"
                     meta_h, meta_w = group_h, group_w
                 else:
                     fname = f"task_{stats['total_shard_files']:06d}_misc_{bucket_key}.json"
@@ -285,7 +326,9 @@ def main():
                     "height": meta_h,
                     "width": meta_w,
                     "count": len(current_shard_items),
-                    "is_2p": True  # 标记这是 2P 数据
+                    "is_2p": True,
+                    "channel_idx": int(first_ch_idx),
+                    "expected_channel_count": int(first_ch_cnt),
                 }
                 write_shard_file(current_shard_items, meta, fname)
                 stats["total_shard_files"] += 1
@@ -293,7 +336,7 @@ def main():
 
         # 2a. 写入 Standard Groups
         log(f" ... processing {stats['standard_groups_count']} Standard groups...")
-        for (h, w), entries in standard_groups.items():
+        for (h, w, c, ch_idx), entries in standard_groups.items():
             write_expanded_shards(entries, "standard", h, w)
 
         # 2b. 写入 Misc Buckets
@@ -324,5 +367,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-

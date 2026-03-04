@@ -3,12 +3,15 @@ import glob
 import os
 
 # 您的数据路径
-DATA_DIR = "/mnt/huawei_deepcad/largedata_npy/"
-# 输出文件所在的目录
-DATA_OUT = "/mnt/huawei_deepcad/largedata_npy/ALL_TILE/"
-OUTPUT_FEATURES = os.path.join(DATA_OUT, "all_cell_features.npy")
-OUTPUT_PATHS = os.path.join(DATA_OUT, "all_cell_paths.txt")
-
+# DATA_DIR = "/mnt/huawei_deepcad/largedata_npy/"
+# # 输出文件所在的目录
+# DATA_OUT = "/mnt/huawei_deepcad/largedata_npy/ALL_TILE/"
+# OUTPUT_FEATURES = os.path.join(DATA_OUT, "all_cell_features.npy")
+# OUTPUT_PATHS = os.path.join(DATA_OUT, "all_cell_paths.txt")
+DATA_DIR = "/mnt/huawei_deepcad/siglip2_features_slfm/"  # 您的 SLFM 特征产出目录
+DATA_OUT = "/mnt/huawei_deepcad/largedata_npy/SLFM_MERGED/"
+OUTPUT_FEATURES = os.path.join(DATA_OUT, "slfm_all_features.npy")
+OUTPUT_PATHS = os.path.join(DATA_OUT, "slfm_all_paths.txt")
 # 确保输出目录存在
 os.makedirs(DATA_OUT, exist_ok=True)
 print(f"Ensuring output directory exists: {DATA_OUT}")

@@ -86,8 +86,8 @@ def load_features_with_paths(folder_path: str, sample_size: int = 10000,
                 npy_to_txt[npy_path] = txt_file
     
     if not use_all:
-        np.random.seed(seed)
-        np.random.shuffle(files)
+    np.random.seed(seed)
+    np.random.shuffle(files)
     
     features = []
     paths = []
@@ -127,27 +127,27 @@ def load_features_with_paths(folder_path: str, sample_size: int = 10000,
                 count += data.shape[0]
             else:
                 # 采样模式
-                n_to_sample = min(data.shape[0], samples_per_file)
-                idx = np.random.choice(data.shape[0], size=n_to_sample, replace=False)
-                
-                features.append(data[idx])
-                
-                # 记录路径
-                if len(file_paths) == data.shape[0]:
-                    sampled_paths = [file_paths[i] for i in idx]
-                else:
-                    sampled_paths = [f"{npy_file}::idx_{i}" for i in idx]
-                
-                paths.extend(sampled_paths)
-                count += n_to_sample
-                
-                if count >= sample_size:
-                    # 截断到 sample_size
-                    excess = count - sample_size
-                    if excess > 0:
-                        features[-1] = features[-1][:-excess]
-                        paths = paths[:-excess]
-                    break
+            n_to_sample = min(data.shape[0], samples_per_file)
+            idx = np.random.choice(data.shape[0], size=n_to_sample, replace=False)
+            
+            features.append(data[idx])
+            
+            # 记录路径
+            if len(file_paths) == data.shape[0]:
+                sampled_paths = [file_paths[i] for i in idx]
+            else:
+                sampled_paths = [f"{npy_file}::idx_{i}" for i in idx]
+            
+            paths.extend(sampled_paths)
+            count += n_to_sample
+            
+            if count >= sample_size:
+                # 截断到 sample_size
+                excess = count - sample_size
+                if excess > 0:
+                    features[-1] = features[-1][:-excess]
+                    paths = paths[:-excess]
+                break
                 
         except Exception as e:
             print(f"  [WARN] Failed to load {npy_file}: {e}")
@@ -401,7 +401,7 @@ def main():
     if args.use_all:
         print(f"Mode: Using ALL data (no sampling)")
     else:
-        print(f"Sample Size: {args.sample_size}")
+    print(f"Sample Size: {args.sample_size}")
     print("-" * 60)
     
     # 1. 加载数据

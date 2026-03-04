@@ -1,0 +1,9 @@
+{
+  "2": "--n_clusters 9000 --train_ratio 0.6 --num_gpus 1 --dedup_version v1",
+  "4": "--n_clusters 6000 --train_ratio 0.6 --num_gpus 1 --dedup_version v1",
+  "5": "--n_clusters 4000 --train_ratio 0.6 --num_gpus 1 --dedup_version v1",
+  "7": "--n_clusters 1000 --train_ratio 0.6 --num_gpus 1 --dedup_version v1",
+  "8": "--n_clusters 4000 --train_ratio 0.6 --num_gpus 1 --dedup_version v1",
+  "default": "--n_clusters 1500 --train_ratio 0.6 --num_gpus 1 --dedup_version v1"
+}
+

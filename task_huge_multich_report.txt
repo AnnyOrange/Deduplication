@@ -1,0 +1,78 @@
+Multi-Channel HUGE Image Task Explosion Sharding
+Base Output Path: /mnt/huawei_deepcad/onepb/shards_task_huge
+Target Channels: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+Size Filter: Long Edge > 5000 AND Short Edge > 1024
+============================================================
+
+>>> Processing HUGE Images for 1-Channel
+    Base Dir: /mnt/huawei_deepcad/onepb/shards_task_huge/shards_task_huge_ch1
+    Exploding 1-channel huge data into 1 independent target tasks...
+    Finished. Base Huge Images: 16620, Filtered (Too small): 99577940, Shards Created: 10
+
+>>> Processing HUGE Images for 2-Channel
+    Base Dir: /mnt/huawei_deepcad/onepb/shards_task_huge/shards_task_huge_ch2
+    Exploding 2-channel huge data into 2 independent target tasks...
+    Finished. Base Huge Images: 28, Filtered (Too small): 2503741, Shards Created: 4
+
+>>> Processing HUGE Images for 3-Channel
+    Base Dir: /mnt/huawei_deepcad/onepb/shards_task_huge/shards_task_huge_ch3
+    Exploding 3-channel huge data into 3 independent target tasks...
+    Finished. Base Huge Images: 111835, Filtered (Too small): 6089381, Shards Created: 78
+
+>>> Processing HUGE Images for 4-Channel
+    Base Dir: /mnt/huawei_deepcad/onepb/shards_task_huge/shards_task_huge_ch4
+    Exploding 4-channel huge data into 4 independent target tasks...
+    Finished. Base Huge Images: 0, Filtered (Too small): 630720, Shards Created: 0
+
+>>> Processing HUGE Images for 5-Channel
+    Base Dir: /mnt/huawei_deepcad/onepb/shards_task_huge/shards_task_huge_ch5
+    Exploding 5-channel huge data into 5 independent target tasks...
+    Finished. Base Huge Images: 155, Filtered (Too small): 443421, Shards Created: 15
+
+>>> Processing HUGE Images for 6-Channel
+    Base Dir: /mnt/huawei_deepcad/onepb/shards_task_huge/shards_task_huge_ch6
+    Exploding 6-channel huge data into 6 independent target tasks...
+    Finished. Base Huge Images: 3, Filtered (Too small): 3889, Shards Created: 12
+
+>>> Processing HUGE Images for 7-Channel
+    Base Dir: /mnt/huawei_deepcad/onepb/shards_task_huge/shards_task_huge_ch7
+    Exploding 7-channel huge data into 7 independent target tasks...
+    Finished. Base Huge Images: 1, Filtered (Too small): 55542, Shards Created: 7
+
+>>> Processing HUGE Images for 8-Channel
+    Base Dir: /mnt/huawei_deepcad/onepb/shards_task_huge/shards_task_huge_ch8
+    Exploding 8-channel huge data into 8 independent target tasks...
+    Finished. Base Huge Images: 0, Filtered (Too small): 311780, Shards Created: 0
+
+>>> Processing HUGE Images for 9-Channel
+    Base Dir: /mnt/huawei_deepcad/onepb/shards_task_huge/shards_task_huge_ch9
+    Exploding 9-channel huge data into 9 independent target tasks...
+    Finished. Base Huge Images: 0, Filtered (Too small): 3, Shards Created: 0
+
+>>> Processing HUGE Images for 10-Channel
+    Base Dir: /mnt/huawei_deepcad/onepb/shards_task_huge/shards_task_huge_ch10
+    Exploding 10-channel huge data into 10 independent target tasks...
+    Finished. Base Huge Images: 1, Filtered (Too small): 0, Shards Created: 10
+
+>>> Processing HUGE Images for 11-Channel
+    Base Dir: /mnt/huawei_deepcad/onepb/shards_task_huge/shards_task_huge_ch11
+    Exploding 11-channel huge data into 11 independent target tasks...
+    Finished. Base Huge Images: 0, Filtered (Too small): 0, Shards Created: 0
+
+>>> Processing HUGE Images for 12-Channel
+    Base Dir: /mnt/huawei_deepcad/onepb/shards_task_huge/shards_task_huge_ch12
+    Exploding 12-channel huge data into 12 independent target tasks...
+    Finished. Base Huge Images: 0, Filtered (Too small): 0, Shards Created: 0
+
+>>> Processing HUGE Images for 13-Channel
+    Base Dir: /mnt/huawei_deepcad/onepb/shards_task_huge/shards_task_huge_ch13
+    Exploding 13-channel huge data into 13 independent target tasks...
+    Finished. Base Huge Images: 0, Filtered (Too small): 0, Shards Created: 0
+
+============================================================
+GRAND TOTAL SUMMARY
+============================================================
+Total Time: 1387.23s
+Total Unique Physical HUGE Images: 128643
+Total Exploded Shards Created: 136
+============================================================
